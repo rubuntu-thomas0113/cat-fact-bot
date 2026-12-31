@@ -1,0 +1,32 @@
+name: Daily Cat Fact
+
+on:
+  schedule:
+    # 09:00 and 10:00 UTC cover EST and EDT for 5:00 AM Toronto.
+    - cron: "0 9,10 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  send-cat-fact:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Deliver cat fact
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SCHEDULED_RUN: ${{ github.event_name == 'schedule' && 'true' || 'false' }}
+        run: npm start
